@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devre Laboratuvarı | Elektrik Simülatörü</title>
+<style>
+:root{--bg:#0b1220;--panel:#142238;--panel2:#1a2d46;--line:#304764;--text:#edf5ff;--muted:#a9bad0;--cyan:#4de1ee;--yellow:#ffd166;--green:#65e6a5;--red:#ff7373}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#1b4562,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+header{padding:20px max(18px,calc((100% - 1150px)/2));border-bottom:1px solid var(--line);background:#0b1220d9}
+.brand{font-size:1.3rem;font-weight:900}.brand span{color:var(--cyan)}header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:1150px;margin:auto;padding:22px 18px 55px}.layout{display:grid;grid-template-columns:250px 1fr;gap:18px}.panel,.work{background:#111e31;border:1px solid var(--line);border-radius:18px;padding:17px}.panel h2,.work h2{font-size:1.05rem;margin:0 0 12px}.tool{display:flex;align-items:center;gap:10px;width:100%;padding:11px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);cursor:pointer;text-align:left;font:inherit}.tool:hover{border-color:var(--cyan)}.tool b{font-size:1.4rem;width:30px;text-align:center}.hint{font-size:.86rem;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--cyan);color:#07131d;font-weight:800;cursor:pointer}.btn.secondary{background:#253a55;color:var(--text);border:1px solid var(--line)}.btn.warn{background:#4b2930;color:#ffdfe2;border:1px solid #75404a}.status{margin-top:12px;border:1px solid var(--line);background:#0b1829;padding:12px;border-radius:12px;min-height:54px}.status strong{color:var(--yellow)}.board-wrap{overflow:auto;border-radius:14px;border:1px solid #263d59;background:#0a1727}.board{display:block;width:100%;min-width:620px;height:auto;touch-action:manipulation}.board text{font-family:system-ui,Arial,sans-serif;fill:#eaf3ff}.terminal{fill:#ffd166;stroke:#fff0bd;stroke-width:2;cursor:pointer}.terminal.selected{fill:#4de1ee;stroke:#fff}.terminal:hover{r:10}.wire{stroke:#72a4c9;stroke-width:5;stroke-linecap:round;fill:none}.wire.live{stroke:#55e8a5;filter:drop-shadow(0 0 5px #55e8a5)}.part{fill:#1b304a;stroke:#91abc8;stroke-width:2}.label{font-size:14px;font-weight:700}.sub{font-size:11px;fill:#a9bad0!important}.bulb-glass{fill:#34475c;stroke:#c5d7e8;stroke-width:2}.bulb-glass.on{fill:#ffe28a;stroke:#fff2bd;filter:drop-shadow(0 0 14px #ffd166)}.switch-arm{stroke:#d6e5f4;stroke-width:6;stroke-linecap:round}.switch-arm.closed{stroke:#65e6a5}.res-body{fill:#d7b47b;stroke:#f5ddb2;stroke-width:2}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.83rem;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#ffd166}.dot.green{background:#65e6a5}.learning{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.mini{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px}.mini h3{margin:0 0 5px;font-size:.95rem}.mini p{margin:0;color:var(--muted);font-size:.87rem}.safety{margin-top:18px;padding:14px;border:1px solid #72572a;background:#2b2417;color:#ffe6ae;border-radius:13px;font-size:.9rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.learning{grid-template-columns:1fr}.panel{order:0}}
+</style></head>
+<body>
+<header><div class="brand">⚡ DEVRE <span>LABORATUVARI</span></div><p>Devre kur, bağlantı yap, anahtarı değiştir ve sonucu gözlemle.</p></header>
+<main>
+<div class="layout">
+<aside class="panel">
+<h2>🧰 Devre elemanları</h2>
+<button class="tool" onclick="addPart('bulb')"><b>💡</b><span><strong>Ampul ekle</strong><br><small class="hint">Işık veren alıcı</small></span></button>
+<button class="tool" onclick="addPart('switch')"><b>🎚️</b><span><strong>Anahtar ekle</strong><br><small class="hint">Akımı açar / keser</small></span></button>
+<button class="tool" onclick="addPart('resistor')"><b>▰</b><span><strong>Direnç ekle</strong><br><small class="hint">Akıma karşı koyar</small></span></button>
+<div class="hint">Bir eleman ekledikten sonra sarı uçlara sırayla dokunarak kablo bağla. Bir bağlantıyı kaldırmak için kabloya tıkla.</div>
+<hr style="border-color:#304764;margin:17px 0">
+<h2>🎛️ Kontroller</h2>
+<div class="actions"><button class="btn" onclick="simulate()">▶ Devreyi çalıştır</button><button class="btn secondary" onclick="toggleSwitches()">Anahtarları değiştir</button></div>
+<div class="actions"><button class="btn secondary" onclick="undoWire()">Son kabloyu sil</button><button class="btn warn" onclick="resetAll()">Sıfırla</button></div>
+<div class="status" id="status" aria-live="polite"><strong>Hazır!</strong><br>Uçları bağla ve devreyi çalıştır.</div>
+</aside>
+<section class="work">
+<h2>🔧 Çalışma masası</h2>
+<div class="hint">Pil sabittir. Devreyi tamamlamak için pilin (+) ucundan başlayıp ampul üzerinden pilin (−) ucuna kapalı bir yol oluştur.</div>
+<div class="board-wrap"><svg id="board" class="board" viewBox="0 0 760 430" role="img" aria-label="Elektrik devresi kurma alanı">
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#29415c"/></pattern></defs><rect width="760" height="430" fill="url(#grid)"/>
+<g id="wires"></g><g id="components"></g>
+<g id="battery">
+<rect x="35" y="160" width="105" height="100" rx="13" class="part"/><rect x="65" y="148" width="18" height="12" rx="3" fill="#a9bad0"/><rect x="95" y="148" width="18" height="12" rx="3" fill="#a9bad0"/>
+<text x="87" y="205" text-anchor="middle" class="label">PİL</text><text x="87" y="225" text-anchor="middle" class="sub">3 V eğitim kaynağı</text>
+<text x="50" y="140" class="label">+</text><text x="126" y="140" class="label">−</text>
+<circle class="terminal" data-node="battery+" cx="74" cy="160" r="7"/><circle class="terminal" data-node="battery-" cx="104" cy="160" r="7"/>
+</g>
+<text x="380" y="395" text-anchor="middle" class="sub">Sarı bağlantı noktalarına dokunarak iki ucu birleştir.</text>
+</svg></div>
+<div class="legend"><span><i class="dot"></i> Bağlantı ucu</span><span><i class="dot green"></i> Akım geçen bağlantı</span><span>💡 Ampul yanarsa devre tamamlanmıştır.</span></div>
+</section></div>
+<div class="learning">
+<div class="mini"><h3>🔋 Pil</h3><p>Devreye enerji sağlayan kaynaktır. Bu simülatörde eğitim amaçlı 3 V kaynak kullanılır.</p></div>
+<div class="mini"><h3>🔌 Kapalı devre</h3><p>Akımın kaynaktan çıkıp devre elemanlarından geçerek kaynağa dönebildiği kesintisiz yoldur.</p></div>
+<div class="mini"><h3>🎚️ Anahtar</h3><p>Anahtar kapalıyken yol tamamlanabilir. Açıkken devredeki akım yolu kesilir.</p></div>
+</div>
+<div class="safety"><strong>Güvenlik:</strong> Bu yalnızca ekranda çalışan düşük gerilimli bir eğitim simülasyonudur. Gerçek priz, şebeke elektriği veya ev tesisatı üzerinde deneme yapma. Gerçek devre deneylerini öğretmen gözetiminde güvenli eğitim setleriyle yap.</div>
+</main>
+<script>
+const svgNS='http://www.w3.org/2000/svg';
+let parts=[],wires=[],selected=null,nextId=1,lit=false;
+const fixedNodes={'battery+':{x:74,y:160},'battery-':{x:104,y:160}};
+function el(tag,attrs={},parent){const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(parent)parent.appendChild(n);return n;}
+function addPart(type){const id='p'+nextId++;let count=parts.length;let x=230+(count%3)*190,y=115+Math.floor(count/3)*170;if(y>330)y=330;let p={id,type,x,y,closed:true};parts.push(p);draw();setStatus('Eleman eklendi. Sarı uçlarına sırayla dokunarak kablo bağla.');}
+function nodes(){let out={...fixedNodes};parts.forEach(p=>{out[p.id+'a']={x:p.x-48,y:p.y};out[p.id+'b']={x:p.x+48,y:p.y};});return out;}
+function draw(){const wg=document.getElementById('wires'),cg=document.getElementById('components');wg.innerHTML='';cg.innerHTML='';let ns=nodes();
+wires.forEach((w,i)=>{let a=ns[w.a],b=ns[w.b];if(!a||!b)return;let path=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'wire'+(lit?' live':'')},wg);path.style.cursor='pointer';path.addEventListener('click',()=>{wires.splice(i,1);lit=false;draw();setStatus('Kablo kaldırıldı.');});});
+parts.forEach(p=>{let g=el('g',{},cg);if(p.type==='bulb'){el('line',{x1:p.x-48,y1:p.y,x2:p.x-17,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('line',{x1:p.x+17,y1:p.y,x2:p.x+48,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('circle',{cx:p.x,cy:p.y,r:19,class:'bulb-glass'+(lit?' on':'')},g);el('path',{d:`M ${p.x-9} ${p.y-7} L ${p.x+9} ${p.y+7} M ${p.x+9} ${p.y-7} L ${p.x-9} ${p.y+7}`,stroke:lit?'#9c6b00':'#b6c8d9','stroke-width':3},g);el('text',{x:p.x,y:p.y+43,'text-anchor':'middle',class:'label'},g).textContent='AMPUL';}
+else if(p.type==='switch'){el('line',{x1:p.x-48,y1:p.y,x2:p.x-18,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('line',{x1:p.x+18,y1:p.y,x2:p.x+48,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('circle',{cx:p.x-18,cy:p.y,r:5,fill:'#ffd166'},g);el('circle',{cx:p.x+18,cy:p.y,r:5,fill:'#ffd166'},g);el('line',{x1:p.x-18,y1:p.y,x2:p.x+(p.closed?18:8),y2:p.y+(p.closed?0:-24),class:'switch-arm'+(p.closed?' closed':'')},g);el('text',{x:p.x,y:p.y+43,'text-anchor':'middle',class:'label'},g).textContent=p.closed?'ANAHTAR: KAPALI':'ANAHTAR: AÇIK';g.style.cursor='pointer';g.addEventListener('click',()=>{p.closed=!p.closed;lit=false;draw();setStatus('Anahtar '+(p.closed?'kapandı.':'açıldı.'));});}
+else{el('line',{x1:p.x-48,y1:p.y,x2:p.x-20,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('line',{x1:p.x+20,y1:p.y,x2:p.x+48,y2:p.y,stroke:'#9bb4ce','stroke-width':4},g);el('rect',{x:p.x-20,y:p.y-11,width:40,height:22,rx:4,class:'res-body'},g);el('path',{d:`M ${p.x-14} ${p.y-10} l 8 20 l 8 -20 l 8 20`,stroke:'#7a4c32','stroke-width':3,fill:'none'},g);el('text',{x:p.x,y:p.y+43,'text-anchor':'middle',class:'label'},g).textContent='DİRENÇ';}
+['a','b'].forEach(s=>{let node=el('circle',{cx:p.x+(s==='a'?-48:48),cy:p.y,r:8,class:'terminal'+(selected===p.id+s?' selected':'')},cg);node.addEventListener('click',e=>{e.stopPropagation();chooseNode(p.id+s);});});
+});
+document.querySelectorAll('#battery .terminal').forEach(t=>{t.classList.toggle('selected',selected===t.dataset.node);t.onclick=()=>chooseNode(t.dataset.node);});
+}
+function chooseNode(id){if(!selected){selected=id;draw();setStatus('İlk uç seçildi. Şimdi başka bir sarı uca dokun.');return;}if(selected===id){selected=null;draw();return;}if(wires.some(w=>(w.a===selected&&w.b===id)||(w.a===id&&w.b===selected))){setStatus('Bu iki uç zaten bağlı.');selected=null;draw();return;}wires.push({a:selected,b:id});selected=null;lit=false;draw();setStatus('Kablo bağlandı. Devreyi çalıştırabilirsin.');}
+function graph(){let ns=nodes(),adj={};Object.keys(ns).forEach(n=>adj[n]=[]);function edge(a,b,part){adj[a].push({to:b,part});adj[b].push({to:a,part});}wires.forEach(w=>edge(w.a,w.b,null));parts.forEach(p=>{if(p.type!=='switch'||p.closed)edge(p.id+'a',p.id+'b',p.id);});return adj;}
+function simulate(){let adj=graph(),queue=[{n:'battery+',path:[]}],seen=new Set(['battery+']),found=null;while(queue.length){let cur=queue.shift();if(cur.n==='battery-'){found=cur.path;break;}for(const e of(adj[cur.n]||[])){if(!seen.has(e.to)){seen.add(e.to);queue.push({n:e.to,path:[...cur.path,e.part].filter(Boolean)});}}}
+let bulbParts=parts.filter(p=>p.type==='bulb');let working=!!found&&bulbParts.some(b=>found.includes(b.id));lit=working;draw();if(working)setStatus('💡 <strong>Başarılı!</strong><br>Kapalı devre oluştu. Ampul yanıyor.');else if(!found)setStatus('Devre tamamlanmadı. Pilin (+) ve (−) uçları arasında kapalı bir bağlantı yolu kur. Anahtarın kapalı olduğundan emin ol.');else setStatus('Bağlantı yolu var ama ampul bu yolun üzerinde değil. Ampulü devreye bağla.');}
+function toggleSwitches(){let sw=parts.filter(p=>p.type==='switch');if(!sw.length){setStatus('Önce anahtar ekle.');return;}sw.forEach(p=>p.closed=!p.closed);lit=false;draw();setStatus('Anahtarların durumu değiştirildi. Devreyi yeniden çalıştır.');}
+function undoWire(){if(!wires.length){setStatus('Silinecek kablo yok.');return;}wires.pop();lit=false;draw();setStatus('Son kablo silindi.');}
+function resetAll(){parts=[];wires=[];selected=null;lit=false;nextId=1;draw();setStatus('Masa sıfırlandı. Yeni bir devre kurabilirsin.');}
+function setStatus(s){document.getElementById('status').innerHTML=s;}
+addPart('switch');addPart('bulb');draw();
+</script></body></html>
